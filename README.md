@@ -6,6 +6,8 @@ This repository hosts Community Group reports, issues, proposals, meeting notes,
 
 > **Main project:** [github.com/portableweb](https://github.com/portableweb)
 
+> **Current specification: format version 0.2** — [portableweb.org/spec/](https://portableweb.org/spec/) ([doi:10.5281/zenodo.25111986](https://doi.org/10.5281/zenodo.25111986)). The Community Group report published from this repository still describes version 0.1 and is being regenerated.
+
 ![PortableWeb flow](https://raw.githubusercontent.com/portableweb/.github/main/profile/flow.svg)
 
 ---
