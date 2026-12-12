@@ -2,376 +2,57 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>PortableWeb Format</title>
-  <script src="https://www.w3.org/Tools/respec/respec-w3c" async class="remove"></script>
-  <script class="remove">
-    var respecConfig = {
-      specStatus: "CG-DRAFT",
-      shortName: "portableweb-format",
-      editors: [
-        {
-          name: "Omprakash Selvaraj",
-          url: "https://github.com/omscse",
-        }
-      ],
-      github: "w3c-cg/portableweb",
-      group: "portableweb",
-      xref: "web-platform",
-      latestVersion: "https://w3c-cg.github.io/portableweb/",
-    };
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PortableWeb format — current version 0.2</title>
+  <meta name="description" content="The current PortableWeb (.pweb) format specification is version 0.2, published at portableweb.org/spec/. The 2026 Community Group draft (version 0.1) is archived.">
+  <link rel="canonical" href="https://portableweb.org/spec/">
+  <style>
+    body { font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: #18181b; background: #fafafa; margin: 0; }
+    main { max-width: 680px; margin: 0 auto; padding: 56px 24px; }
+    h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+    .lede { color: #3f3f46; margin: 0 0 28px; }
+    .box { background: #fff; border: 1px solid #e4e4e7; border-left: 4px solid #2563eb; border-radius: 8px; padding: 16px 20px; margin: 0 0 28px; }
+    ul { padding-left: 20px; } li { margin: 6px 0; }
+    a { color: #1d4ed8; }
+    code { font: 15px ui-monospace, Menlo, Consolas, monospace; background: #f4f4f5; padding: 1px 5px; border-radius: 4px; }
+    .small { color: #71717a; font-size: 15px; }
+    @media (prefers-color-scheme: dark) {
+      body { color: #e4e4e7; background: #09090b; } .lede { color: #a1a1aa; }
+      .box { background: #18181b; border-color: #27272a; border-left-color: #3b82f6; }
+      a { color: #60a5fa; } code { background: #27272a; } .small { color: #a1a1aa; }
+    }
+  </style>
 </head>
 <body>
+<main>
+  <h1>PortableWeb format — current version 0.2</h1>
+  <p class="lede">W3C Portable Web Content Format Community Group</p>
 
-<h1 id="title">PortableWeb Format</h1>
+  <div class="box">
+    <strong>The current PortableWeb (<code>.pweb</code>) format specification is version 0.2</strong>
+    (draft, 2026-12-12). New bundles declare <code>"spec_version": "0.2"</code>.
+  </div>
 
-<section id="abstract">
-  <p>
-    This specification defines the PortableWeb format (<code>.pweb</code>), a file format for
-    self-contained, sandboxed, interactive documents. A <code>.pweb</code> file packages HTML, CSS,
-    JavaScript, and media into a single ZIP archive, intended to be opened by a compatible viewer
-    in an isolated execution environment, without requiring network access or server infrastructure.
-  </p>
-  <p>
-    The format provides an archival guarantee: a bundle declaring a given <code>spec_version</code>
-    in its manifest must remain openable by any future viewer that claims support for that version.
-  </p>
-  <p>
-    This specification covers five areas: the container and packaging format, the manifest schema
-    and capability declaration model, viewer conformance requirements and security sandboxing,
-    the per-bundle storage model, and the inter-bundle communication model. A companion
-    <a href="guide.html">Implementation Guide</a> and
-    <a href="https://github.com/w3c-cg/portableweb/tree/main/tests/">Conformance Test Suite</a> are maintained alongside this document.
-  </p>
-</section>
-
-<section id="sotd">
-  <p class="note" title="Superseded: use format version 0.2">
-    <strong>This snapshot describes format version 0.1 and is superseded.</strong> The current
-    specification is <strong>format version 0.2</strong> (draft, 2026-12-12), published at
-    <a href="https://portableweb.org/spec/">portableweb.org/spec/</a> and archived at
-    <a href="https://doi.org/10.5281/zenodo.25111986">doi:10.5281/zenodo.25111986</a>. New bundles
-    declare <code>"spec_version": "0.2"</code>; do not build new bundles from this document. Tools and
-    AI models making a <code>.pweb</code> should read
-    <a href="https://portableweb.org/authoring-essentials.md">portableweb.org/authoring-essentials.md</a>.
-    This report will be regenerated from the current specification.
-  </p>
-  <p>
-    This is an early Community Group Draft. The specification is being developed in the
-    <a href="https://www.w3.org/community/portableweb/">W3C Portable Web Content Format Community Group</a>.
-    Feedback is welcome via <a href="https://github.com/w3c-cg/portableweb/issues">GitHub Issues</a>.
-  </p>
-  <p>
-    An IETF Internet-Draft covering the same material is available at
-    <a href="https://datatracker.ietf.org/doc/draft-selvaraj-portableweb-format/">draft-selvaraj-portableweb-format</a>.
-  </p>
-  <p>
-    Implementations and tooling are maintained at
-    <a href="https://github.com/portableweb">github.com/portableweb</a>.
-  </p>
-  <p>
-    <strong>Sections 4–6 (Viewer Conformance, Storage Model, Inter-Bundle Communication) are
-    placeholders.</strong> They will be developed after the container and manifest sections
-    (Sections 2–3) are stable.
-  </p>
-</section>
-
-<section id="introduction">
-  <h2>Introduction</h2>
-  <p>
-    There is no widely-adopted file format for interactive content that the user owns and that lasts.
-    URLs depend on hosting and suffer link rot. PDFs cannot carry meaningful interactivity. Progressive
-    Web Apps install from URLs and depend on server infrastructure. Web Bundles were explored and
-    subsequently removed from browsers.
-  </p>
-  <p>
-    PortableWeb addresses this gap. A <code>.pweb</code> file is a ZIP archive containing an HTML
-    entry point, associated assets, and a manifest. It is opened by a compatible viewer which
-    provides a sandboxed execution environment. The bundle is the unit of preservation.
-  </p>
-
-  <section>
-    <h3>Design principles</h3>
-    <ol>
-      <li><strong>Self-contained.</strong> The bundle carries everything it needs. No CDN, no
-        network calls required at runtime.</li>
-      <li><strong>Sandboxed.</strong> No filesystem access, no surveillance APIs, network off by
-        default, storage scoped per bundle. Permissions declared upfront in the manifest.</li>
-      <li><strong>Archival.</strong> Each spec version freezes a stable subset. Bundles declaring
-        a given <code>spec_version</code> must remain openable by any compatible future viewer.
-        Features are never removed from a published version.</li>
-      <li><strong>Owned.</strong> A bundle is a file. No host, no account, no subscription.</li>
-    </ol>
-  </section>
-
-  <section>
-    <h3>Archival guarantee</h3>
-    <p>
-      A bundle declaring <code>spec_version: "1.0"</code> in its manifest MUST remain openable
-      by any future viewer that claims support for v1.0 bundles. Features MUST NOT be removed
-      from a published spec version. New features ship in new spec versions; old bundles never
-      break.
-    </p>
-  </section>
-</section>
-
-<section id="conformance"></section>
-
-<!-- ============================================================
-     Goal 1: Container and Packaging Format
-     ============================================================ -->
-
-<section id="container">
-  <h2>Container and Packaging Format</h2>
-  <p>
-    A <code>.pweb</code> file is a ZIP archive conforming to
-    <a href="https://www.iso.org/standard/60101.html">ISO/IEC 21320-1</a> (Document Container File),
-    with the additional constraints defined in this section.
-  </p>
-
-  <section>
-    <h3>File extension and media type</h3>
-    <p>The registered file extension is <code>.pweb</code>.</p>
-    <p>The media type is <code>application/vnd.portableweb+zip</code>.</p>
-  </section>
-
-  <section>
-    <h3>Required entries</h3>
-    <p>A conforming bundle MUST contain the following entries at the archive root:</p>
-    <ol>
-      <li>
-        <code>mimetype</code> — MUST be the first entry in the archive, stored uncompressed
-        (<code>STORE</code> method, compression level 0), with no extra fields. Its content
-        MUST be the ASCII string <code>application/vnd.portableweb+zip</code> with no trailing
-        newline. This placement allows the <code>file(1)</code> command and other magic-byte
-        sniffers to identify the format by reading the first ~80 bytes of the file.
-      </li>
-      <li>
-        <code>manifest.json</code> — the bundle manifest (see <a href="#manifest"></a>).
-      </li>
-      <li>
-        The entry HTML file referenced by the manifest's <code>entry</code> field.
-      </li>
-    </ol>
-  </section>
-
-  <section>
-    <h3>Reserved paths</h3>
-    <p>The following paths are reserved and MUST NOT be used for content files:</p>
-    <ul>
-      <li><code>mimetype</code></li>
-      <li><code>manifest.json</code></li>
-      <li><code>META-INF/</code></li>
-      <li><code>.well-known/</code></li>
-    </ul>
-  </section>
-
-  <section>
-    <h3>Security constraints</h3>
-    <p>
-      Viewers MUST treat <code>.pweb</code> files as untrusted content before validation.
-      Implementations MUST defend against ZIP-based attacks including:
-    </p>
-    <ul>
-      <li>Decompression bombs (entries whose uncompressed size is excessively large)</li>
-      <li>Path traversal via <code>../</code> sequences in entry names</li>
-      <li>Nested archives</li>
-    </ul>
-    <p>
-      See the <a href="https://github.com/w3c-cg/portableweb/tree/main/tests/container/">container test cases</a> for conformance tests
-      covering these requirements.
-    </p>
-  </section>
-</section>
-
-<!-- ============================================================
-     Goal 2: Manifest Schema and Capability Declaration
-     ============================================================ -->
-
-<section id="manifest">
-  <h2>Manifest Schema and Capability Declaration</h2>
-  <p>
-    The manifest is a UTF-8 encoded JSON document stored at <code>manifest.json</code> in the
-    archive root. It declares the bundle's identity, entry point, and the capabilities it requires.
-  </p>
-
-  <section>
-    <h3>Required fields</h3>
-    <dl>
-      <dt><code>spec_version</code></dt>
-      <dd>String. The PortableWeb spec version this bundle targets. MUST be <code>"0.1"</code>
-        for bundles conforming to this draft.</dd>
-
-      <dt><code>id</code></dt>
-      <dd>String. A globally unique reverse-domain identifier for this bundle, e.g.
-        <code>"org.example.my-bundle"</code>. Used for storage isolation.</dd>
-
-      <dt><code>version</code></dt>
-      <dd>String. The bundle's own version, following <a href="https://semver.org/">Semantic
-        Versioning 2.0.0</a>.</dd>
-
-      <dt><code>title</code></dt>
-      <dd>String. A human-readable name for the bundle. Maximum 200 characters.</dd>
-
-      <dt><code>entry</code></dt>
-      <dd>String. The path within the archive to the entry HTML file, e.g.
-        <code>"index.html"</code>.</dd>
-    </dl>
-  </section>
-
-  <section>
-    <h3>Recommended fields</h3>
-    <dl>
-      <dt><code>description</code></dt>
-      <dd>String. A short human-readable description of the bundle.</dd>
-
-      <dt><code>author</code></dt>
-      <dd>String or object. The bundle author.</dd>
-
-      <dt><code>created</code></dt>
-      <dd>String. ISO 8601 date/time of bundle creation.</dd>
-
-      <dt><code>icon</code></dt>
-      <dd>String. Path within the archive to an icon image.</dd>
-
-      <dt><code>permissions</code></dt>
-      <dd>Object. Declared capabilities required by the bundle (see <a href="#permissions"></a>).</dd>
-
-      <dt><code>rights</code></dt>
-      <dd>String. An <a href="https://spdx.org/licenses/">SPDX license identifier</a> or a
-        human-readable rights statement.</dd>
-    </dl>
-  </section>
-
-  <section id="permissions">
-    <h3>Capability declaration and permissions</h3>
-    <p>
-      Capabilities are declared upfront in the manifest's <code>permissions</code> field. The
-      viewer enforces a default-deny policy: any capability not declared in the manifest is denied
-      at runtime. The viewer prompts the user on first open based on declared capabilities; the
-      bundle cannot request additional permissions at runtime.
-    </p>
-    <p>
-      The following capabilities are defined:
-    </p>
-    <table>
-      <thead>
-        <tr><th>Capability</th><th>Default</th><th>Description</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><code>storage</code></td><td>isolated</td><td>Access to per-bundle isolated storage</td></tr>
-        <tr><td><code>internet</code></td><td>false</td><td>Network access, optionally limited to a declared site list (<code>origins</code>); nothing outside the list is reachable</td></tr>
-        <tr><td><code>camera</code></td><td>false</td><td>Camera access</td></tr>
-        <tr><td><code>microphone</code></td><td>false</td><td>Microphone access</td></tr>
-        <tr><td><code>geolocation</code></td><td>false</td><td>Device geolocation</td></tr>
-        <tr><td><code>inter-bundle</code></td><td>false</td><td>Communication with other bundles over local network, Bluetooth, or WiFi Direct</td></tr>
-      </tbody>
-    </table>
-    <p>
-      The full capability schema, including field shapes for domain lists and justification strings,
-      will be specified as this section matures.
-    </p>
-  </section>
-</section>
-
-<!-- ============================================================
-     Goal 3: Viewer Conformance and Security Sandboxing
-     ============================================================ -->
-
-<section id="viewer-conformance">
-  <h2>Viewer Conformance and Security Sandboxing</h2>
-  <p class="note">
-    This section is a placeholder. It will be developed after the container and manifest
-    sections are stable. See the <a href="https://github.com/w3c-cg/portableweb/tree/main/tests/sandbox/">sandbox test cases</a> for
-    the planned conformance coverage.
-  </p>
-  <p>
-    This section will define the requirements a viewer MUST meet to be considered conformant,
-    including:
-  </p>
   <ul>
-    <li>Origin isolation — each bundle MUST run in a synthetic isolated origin
-      (e.g. <code>bundle://&lt;id&gt;/</code>) with no access to the viewer's storage, DOM,
-      or execution context.</li>
-    <li>Enforcement of default-deny network and API access.</li>
-    <li>Content Security Policy injection.</li>
-    <li>Prevention of navigation or popup escapes from the sandboxed context.</li>
-    <li>Blocked APIs (filesystem, surveillance APIs, service worker registration).</li>
+    <li><strong>Specification:</strong> <a href="https://portableweb.org/spec/">portableweb.org/spec/</a>
+      — container (<a href="https://portableweb.org/spec/CONTAINER.md">CONTAINER.md</a>) and manifest
+      (<a href="https://portableweb.org/spec/MANIFEST.md">MANIFEST.md</a>)</li>
+    <li><strong>Archived version 0.2:</strong> <a href="https://doi.org/10.5281/zenodo.25111986">doi:10.5281/zenodo.25111986</a></li>
+    <li><strong>Making a <code>.pweb</code> (AI tools and developers):</strong>
+      <a href="https://portableweb.org/authoring-essentials.md">authoring essentials</a> ·
+      <a href="https://portableweb.org/authoring.md">full authoring guide</a></li>
+    <li><strong>IETF Internet-Draft:</strong>
+      <a href="https://datatracker.ietf.org/doc/draft-selvaraj-portableweb-format/">draft-selvaraj-portableweb-format</a></li>
+    <li><strong>Source:</strong> <a href="https://github.com/portableweb/spec">github.com/portableweb/spec</a></li>
+    <li><strong>Viewers:</strong> <a href="https://portableweb.org/viewers/">portableweb.org/viewers</a></li>
   </ul>
-</section>
 
-<!-- ============================================================
-     Goal 4: Storage Model
-     ============================================================ -->
-
-<section id="storage">
-  <h2>Storage Model</h2>
-  <p class="note">
-    This section is a placeholder. It will be developed after the viewer conformance section
-    is stable. See the <a href="https://github.com/w3c-cg/portableweb/tree/main/tests/storage/">storage test cases</a> for the planned
-    conformance coverage.
+  <p class="small">
+    The 2026 Community Group draft describes <strong>version 0.1</strong> and is superseded; it is kept for reference at
+    <a href="archive/0.1/">archive/0.1/</a>. Do not build new bundles from it.
+    Discussion: <a href="https://www.w3.org/community/portableweb/">W3C Community Group page</a> ·
+    <a href="https://github.com/w3c-cg/portableweb/issues">issues</a>.
   </p>
-  <p>
-    This section will specify:
-  </p>
-  <ul>
-    <li>How per-bundle storage is scoped and isolated using the bundle's <code>id</code>.</li>
-    <li>Storage persistence across viewer sessions.</li>
-    <li>The <code>exportData()</code> and <code>importData()</code> portability hooks that
-      bundles using storage MUST expose.</li>
-    <li>Viewer "Save Snapshot" behavior — producing a new immutable <code>.pweb</code> with
-      current state baked in.</li>
-  </ul>
-</section>
-
-<!-- ============================================================
-     Goal 5: Inter-Bundle Communication
-     ============================================================ -->
-
-<section id="inter-bundle">
-  <h2>Inter-Bundle Communication</h2>
-  <p class="note">
-    This section is a placeholder. It will be developed after the storage model section
-    is stable. See the <a href="https://github.com/w3c-cg/portableweb/tree/main/tests/inter-bundle/">inter-bundle test cases</a> for
-    the planned conformance coverage.
-  </p>
-  <p>
-    This section will specify a permission-gated channel enabling bundles to communicate
-    locally via Bluetooth, WiFi Direct, or local network. This makes offline multiplayer,
-    peer-to-peer, and collaborative interactive experiences possible without any server
-    infrastructure — a capability not addressed by any existing format or specification.
-  </p>
-  <p>
-    Key areas to be specified:
-  </p>
-  <ul>
-    <li>Permission declaration and user consent flow.</li>
-    <li>Discovery mechanism — how bundles find peers on the local network.</li>
-    <li>Channel API surface exposed to bundle JavaScript.</li>
-    <li>Session scoping and teardown.</li>
-  </ul>
-</section>
-
-<!-- ============================================================
-     Related documents
-     ============================================================ -->
-
-<section id="related">
-  <h2>Related Documents</h2>
-  <dl>
-    <dt><a href="guide.html">PortableWeb Implementation Guide</a></dt>
-    <dd>Non-normative guidance for content creators, AI tools, and viewer developers.</dd>
-
-    <dt><a href="https://github.com/w3c-cg/portableweb/tree/main/tests/">Conformance Test Suite</a></dt>
-    <dd>Test cases for verifying viewer conformance with this specification.</dd>
-
-    <dt><a href="https://www.ietf.org/archive/id/draft-selvaraj-portableweb-format-01.txt">IETF Internet-Draft (draft-selvaraj-portableweb-format-01)</a></dt>
-    <dd>Parallel IETF submission covering the container format and manifest schema.</dd>
-
-    <dt><a href="https://github.com/portableweb">PortableWeb project organization</a></dt>
-    <dd>Primary home for implementations, tooling, examples, and project development.</dd>
-  </dl>
-</section>
-
+</main>
 </body>
 </html>

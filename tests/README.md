@@ -1,5 +1,7 @@
 # PortableWeb Conformance Test Suite
 
+> These test cases were written for format version 0.1 (the archived 2026 CG draft). The current format is version 0.2: https://portableweb.org/spec/
+
 This directory contains the conformance test suite for the PortableWeb format specification. Tests are organized by specification goal.
 
 ## Structure

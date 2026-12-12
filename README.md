@@ -6,7 +6,7 @@ This repository hosts Community Group reports, issues, proposals, meeting notes,
 
 > **Main project:** [github.com/portableweb](https://github.com/portableweb)
 
-> **Current specification: format version 0.2** — [portableweb.org/spec/](https://portableweb.org/spec/) ([doi:10.5281/zenodo.25111986](https://doi.org/10.5281/zenodo.25111986)). The Community Group report published from this repository still describes version 0.1 and is being regenerated.
+> **Current specification: format version 0.2** — [portableweb.org/spec/](https://portableweb.org/spec/) ([doi:10.5281/zenodo.25111986](https://doi.org/10.5281/zenodo.25111986)). The earlier Community Group draft (version 0.1) is archived at [w3c-cg.github.io/portableweb/archive/0.1/](https://w3c-cg.github.io/portableweb/archive/0.1/).
 
 ![PortableWeb flow](https://raw.githubusercontent.com/portableweb/.github/main/profile/flow.svg)
 
@@ -62,8 +62,10 @@ This separation is intentional. The PortableWeb GitHub organization remains the 
 |---|---|
 | Main project | https://github.com/portableweb |
 | Project website | https://portableweb.org |
-| IETF Internet-Draft | https://www.ietf.org/archive/id/draft-selvaraj-portableweb-format-01.txt |
-| Published spec (this repo) | https://w3c-cg.github.io/portableweb/ |
+| Current specification (version 0.2) | https://portableweb.org/spec/ |
+| Archived version 0.2 (Zenodo) | https://doi.org/10.5281/zenodo.25111986 |
+| IETF Internet-Draft | https://datatracker.ietf.org/doc/draft-selvaraj-portableweb-format/ |
+| This repo's Pages site | https://w3c-cg.github.io/portableweb/ (points to the current spec; the 0.1 CG draft is archived at /archive/0.1/) |
 | W3C CG page | https://www.w3.org/community/portableweb/ |
 
 ---
@@ -71,7 +73,7 @@ This separation is intentional. The PortableWeb GitHub organization remains the 
 ## Repository Structure
 
 ```
-spec/         Published spec drafts (rendered via GitHub Pages)
+spec/         Pages site: a pointer to the current spec; archive/0.1/ holds the superseded 0.1 CG draft
 status/       Periodic status updates from the editors
 meetings/     CG meeting agendas and notes
 ```
